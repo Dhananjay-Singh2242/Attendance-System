@@ -2,6 +2,9 @@
 # Use: spring.profiles.active=docker (or set in env).
 
 spring:
+  main:
+    # Keep stdout pure JSON for log collectors
+    banner-mode: off
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/attendance?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${DB_USERNAME:attendance}
@@ -24,6 +27,8 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://keycloak:8080/realms/keycloak-demo}
+          # Keys are fetched from here; the issuer above is still validated against the token
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/keycloak-demo/protocol/openid-connect/certs}
 
 keycloak:
   auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:http://keycloak:8080}

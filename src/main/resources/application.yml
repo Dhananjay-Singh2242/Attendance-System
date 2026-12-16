@@ -47,6 +47,15 @@ keycloak:
 
 # CORS: allow origins (comma-separated). Production should set to specific front-end URLs.
 app:
+  # Office time zone: decides which date a check-in belongs to, whatever zone the server runs in
+  time-zone: ${APP_TIME_ZONE:Asia/Kolkata}
+  attendance:
+    # Days without a check-in count as absent only on these days
+    working-days: ${APP_WORKING_DAYS:MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY}
+  leave:
+    # Working days per calendar year; unpaid leave has no limit
+    casual-days: ${APP_LEAVE_CASUAL_DAYS:12}
+    sick-days: ${APP_LEAVE_SICK_DAYS:12}
   cors:
     allowed-origin-patterns: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
 
@@ -59,3 +68,14 @@ management:
   endpoint:
     health:
       show-details: when-authorized
+
+# Logging: format is chosen in logback-spring.xml (JSON for prod/docker, text otherwise).
+# Levels can be changed per deployment without a rebuild, e.g. APP_LOG_LEVEL=DEBUG.
+logging:
+  level:
+    root: ${ROOT_LOG_LEVEL:INFO}
+    com.ampliedtech.attendance: ${APP_LOG_LEVEL:INFO}
+    http.access: ${ACCESS_LOG_LEVEL:INFO}
+    org.hibernate.SQL: WARN
+    org.mongodb.driver: WARN
+    org.keycloak: WARN

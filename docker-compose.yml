@@ -1,29 +1,134 @@
-version: "3.9"
+# Whole stack on one machine: `docker compose up -d --build`
+#   App:          http://localhost:8081   (user@example.com / User@123, admin@example.com / Admin@123)
+#   Keycloak:     http://localhost:8080   (admin / admin)
+#   RabbitMQ UI:  http://localhost:15673  (attendance / attendance)
+# Databases are published on non-default ports so they don't clash with locally installed ones.
+# Local-only credentials; never reuse them anywhere public.
 
 services:
   mysql:
     image: mysql:8.0
-    container_name: mysql-db
-    restart: always
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: attendance
+      MYSQL_USER: attendance
+      MYSQL_PASSWORD: attendance
     ports:
-      - "3307:3307"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongodb:
+    image: mongo:6
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      # The default guest user may only connect from localhost, i.e. not from the app container
+      RABBITMQ_DEFAULT_USER: attendance
+      RABBITMQ_DEFAULT_PASS: attendance
+    ports:
+      - "15673:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      # Browser and backend reach Keycloak by different hostnames (localhost vs keycloak);
+      # pinning the public URL keeps the token issuer identical for both.
+      KC_HOSTNAME_URL: http://localhost:8080
+      KC_HOSTNAME_STRICT_BACKCHANNEL: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Volume on a directory that exists in the image, so it inherits the keycloak user's ownership
+      - keycloak_data:/opt/keycloak/data
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+      - ./docker/keycloak-themes/attendance:/opt/keycloak/themes/attendance:ro
+    healthcheck:
+      # The image ships without curl, so talk HTTP over bash's /dev/tcp
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
   app:
-    image: attendance-app:1.0
-    container_name: attendance-app
+    build: .
+    image: attendance-app:local
+    restart: unless-stopped
     depends_on:
-      - mysql
+      mysql: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: attendance
+      DB_PASSWORD: attendance
+      REDIS_HOST: redis
+      RABBITMQ_USER: attendance
+      RABBITMQ_PASSWORD: attendance
+      # Issuer as the browser sees it; keys fetched over the internal network
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/keycloak-demo
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/keycloak-demo/protocol/openid-connect/certs
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_CLIENT_ID: attendance-admin-client
+      KEYCLOAK_ADMIN_CLIENT_SECRET: local-admin-client-secret
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    mem_limit: 768m
     ports:
       - "8081:8081"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/attendance
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
 volumes:
   mysql_data:
+  mongo_data:
+  rabbitmq_data:
+  keycloak_data:

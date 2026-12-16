@@ -1,19 +1,13 @@
-import AuthService from "../auth/AuthService";
+import AuthService from "../auth/authService";
 
-const Unauthorized = ({ keycloak }) => {
-  return (
-    <div style={{ padding: "2rem", textAlign: "center", maxWidth: "400px", margin: "2rem auto" }}>
-      <h2>🚫 Unauthorized</h2>
-      <p>You do not have permission to access this page. You may need a role (USER or ADMIN) assigned in Keycloak.</p>
-      <button
-        className="btn btn-primary"
-        style={{ marginTop: "1rem" }}
-        onClick={() => AuthService.logout(keycloak)}
-      >
-        Back to Login
-      </button>
-    </div>
-  );
-};
+const Unauthorized = ({ keycloak }) => (
+  <main className="message-page">
+    <h1>You don't have access to this page</h1>
+    <p className="muted">Ask your admin for access, or sign in with a different account.</p>
+    <button type="button" className="btn btn-primary" onClick={() => AuthService.logout(keycloak)}>
+      Sign in with another account
+    </button>
+  </main>
+);
 
 export default Unauthorized;

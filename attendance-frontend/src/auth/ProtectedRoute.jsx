@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import AuthService from "./AuthService";
+import AuthService from "./authService";
 
 const ProtectedRoute = ({ keycloak, role, children }) => {
   if (!keycloak?.authenticated) {

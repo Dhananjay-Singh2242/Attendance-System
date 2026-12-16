@@ -24,6 +24,8 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Use src/utils/logger.js so production logging stays consistent
+      'no-console': 'error',
     },
   },
 ])

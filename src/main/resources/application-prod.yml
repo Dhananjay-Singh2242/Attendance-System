@@ -2,6 +2,9 @@
 # Use: spring.profiles.active=prod and set DB_PASSWORD, KEYCLOAK_ADMIN_*, etc.
 
 spring:
+  main:
+    # Keep stdout pure JSON for log collectors
+    banner-mode: off
   jpa:
     hibernate:
       ddl-auto: validate

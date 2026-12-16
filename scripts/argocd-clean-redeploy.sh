@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Delete existing attendance-app deployment and pods; let ArgoCD recreate from Git (Helm).
 # Run from project root. Requires: kubectl, ArgoCD app "attendance-app" deployed.
-# Secrets db-secret and keycloak-secret must exist (see KUBERNETES.md).
+# Secrets db-secret and keycloak-secret must exist (see docs/kubernetes.md).
 
 set -e
 cd "$(dirname "$0")/.."

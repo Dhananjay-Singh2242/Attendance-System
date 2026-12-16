@@ -97,7 +97,7 @@ echo "  Or:  kubectl port-forward svc/attendance-app 8081:8081   # then http://l
 echo ""
 echo "--- Keycloak setup (first time) ---"
 echo "  kubectl port-forward svc/keycloak 8080:8080"
-echo "  Open http://localhost:8080 -> create realm 'keycloak-demo', clients (see docs/KEYCLOAK_SETUP.md)"
+echo "  Open http://localhost:8080 -> create realm 'keycloak-demo', clients (see docs/keycloak-setup.md)"
 echo "  Update keycloak-secret with real client secret:"
 echo "    kubectl create secret generic keycloak-secret --from-literal=admin-password=admin --from-literal=client-secret=YOUR_REAL_SECRET --dry-run=client -o yaml | kubectl apply -f -"
 echo "    kubectl rollout restart deployment/attendance-app"

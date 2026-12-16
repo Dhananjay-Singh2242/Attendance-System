@@ -17,4 +17,4 @@ cd "$ROOT"
 echo "Building backend JAR (with embedded frontend)..."
 ./mvnw package -DskipTests -q
 
-echo "Done. JAR: target/attendanceApp-0.0.1-SNAPSHOT.jar"
+echo "Done. JAR: target/attendance-app-0.0.1-SNAPSHOT.jar"

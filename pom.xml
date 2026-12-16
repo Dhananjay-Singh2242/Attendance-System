@@ -15,10 +15,10 @@
     </parent>
 
     <!-- PROJECT INFO -->
-    <groupId>ampliedtech.com</groupId>
-    <artifactId>attendanceApp</artifactId>
+    <groupId>com.ampliedtech</groupId>
+    <artifactId>attendance-app</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>attendanceApp</name>
+    <name>attendance-app</name>
     <description>Attendance Management Application</description>
 
     <!-- PROPERTIES -->
@@ -53,6 +53,13 @@
             <groupId>org.keycloak</groupId>
             <artifactId>keycloak-admin-client</artifactId>
             <version>${keycloak.version}</version>
+            <!-- spring-jcl already bridges commons-logging to SLF4J; the real jar only causes a startup warning -->
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- JPA -->

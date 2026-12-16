@@ -18,6 +18,6 @@ RUN mvn package -DskipTests -B -q
 # Stage 3: Runtime
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=builder /app/target/attendanceApp-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=builder /app/target/attendance-app-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]
