@@ -1,0 +1,13 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# The built frontend is copied here only while a Kubernetes image is built
+src/main/resources/static/
+
+# IDE files
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans

@@ -23,8 +23,8 @@ minikube start
 ### 2. Deploy everything (including build + load image)
 
 ```bash
-chmod +x scripts/run-kubernetes.sh
-./scripts/run-kubernetes.sh --build-image
+chmod +x deploy/scripts/run-kubernetes.sh
+./deploy/scripts/run-kubernetes.sh --build-image
 ```
 
 This will:
@@ -64,7 +64,7 @@ kubectl port-forward svc/attendance-app 8081:8081   # then open http://localhost
 If the image `dhananjaysingh2242/attendance-app:1.0` is already on Docker Hub or loaded in the cluster:
 
 ```bash
-./scripts/run-kubernetes.sh
+./deploy/scripts/run-kubernetes.sh
 ```
 
 ---
@@ -109,18 +109,18 @@ kubectl create secret generic keycloak-secret \
   --from-literal=client-secret=CHANGE_ME
 
 # 2. Deploy dependencies
-kubectl apply -f k8s/mysql.yaml
-kubectl apply -f k8s/mongodb.yaml
-kubectl apply -f k8s/redis.yaml
-kubectl apply -f k8s/rabbitmq.yaml
-kubectl apply -f k8s/keycloak.yaml
+kubectl apply -f deploy/k8s/mysql.yaml
+kubectl apply -f deploy/k8s/mongodb.yaml
+kubectl apply -f deploy/k8s/redis.yaml
+kubectl apply -f deploy/k8s/rabbitmq.yaml
+kubectl apply -f deploy/k8s/keycloak.yaml
 
 # 3. Wait for pods
 kubectl get pods -w   # Ctrl+C when ready
 
 # 4. Deploy app
-kubectl apply -f k8s/app-deployment.yaml
-kubectl apply -f k8s/app-service.yaml
+kubectl apply -f deploy/k8s/app-deployment.yaml
+kubectl apply -f deploy/k8s/app-service.yaml
 ```
 
 ---
@@ -129,7 +129,7 @@ kubectl apply -f k8s/app-service.yaml
 
 1. Install ArgoCD and apply the application:
    ```bash
-   kubectl apply -f argocd/application.yaml
+   kubectl apply -f deploy/argocd/application.yaml
    ```
 2. Ensure secrets exist (ArgoCD won't create them):
    ```bash
@@ -138,16 +138,16 @@ kubectl apply -f k8s/app-service.yaml
    ```
 3. Deploy dependencies (MySQL, MongoDB, Redis, RabbitMQ, Keycloak) once:
    ```bash
-   ./scripts/run-kubernetes.sh
+   ./deploy/scripts/run-kubernetes.sh
    ```
-4. ArgoCD syncs from `helm/attendance-app` (image, prod env, startup/liveness probes, Keycloak from secret).
+4. ArgoCD syncs from `deploy/helm/attendance-app` (image, prod env, startup/liveness probes, Keycloak from secret).
 
 ### Clean redeploy (delete pods and get a fresh deployment)
 
 To remove the current app deployment and let ArgoCD recreate it from Git (e.g. after fixing Helm values):
 
 ```bash
-./scripts/argocd-clean-redeploy.sh
+./deploy/scripts/argocd-clean-redeploy.sh
 ```
 
 Then sync in ArgoCD (UI or `argocd app sync attendance-app`). With auto-sync enabled, the deployment is recreated automatically.
@@ -159,8 +159,8 @@ Then sync in ArgoCD (UI or `argocd app sync attendance-app`). With auto-sync ena
 | Problem | Fix |
 |---------|-----|
 | `CreateContainerConfigError` | Secret missing. Run: `kubectl create secret generic keycloak-secret --from-literal=admin-password=admin --from-literal=client-secret=CHANGE_ME` |
-| `ErrImagePull` | Image not found. Use `--build-image` with `./scripts/run-kubernetes.sh` or push image to Docker Hub. |
+| `ErrImagePull` | Image not found. Use `--build-image` with `./deploy/scripts/run-kubernetes.sh` or push image to Docker Hub. |
 | App pod CrashLoopBackOff | Check logs: `kubectl logs deployment/attendance-app --tail=100`. Often MySQL/Keycloak not ready – wait and retry. |
 | Can't reach app | Use `minikube service attendance-app --url` or `kubectl port-forward svc/attendance-app 8081:8081` |
 
-See [pod-crash-troubleshooting.md](pod-crash-troubleshooting.md) for more.
+See [pod-crashes.md](troubleshooting/pod-crashes.md) for more.

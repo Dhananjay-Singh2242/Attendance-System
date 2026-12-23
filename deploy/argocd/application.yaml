@@ -1,0 +1,28 @@
+# ArgoCD Application for attendance-app (Helm)
+# Replace repoURL with your GitHub repo if different, then: kubectl apply -f deploy/argocd/application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: attendance-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dhananjaysingh/attendanceApp.git
+    targetRevision: main
+    path: deploy/helm/attendance-app
+    helm:
+      releaseName: attendance-release
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

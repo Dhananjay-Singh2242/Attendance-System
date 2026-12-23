@@ -1,5 +1,6 @@
-# Whole stack on one machine: `docker compose up -d --build`
-#   App:          http://localhost:8081   (user@example.com / User@123, admin@example.com / Admin@123)
+# Backend and everything it needs: `docker compose up -d --build`
+# The frontend runs outside Docker: `cd frontend && npm run dev`
+#   Backend API:  http://localhost:8081
 #   Keycloak:     http://localhost:8080   (admin / admin)
 #   RabbitMQ UI:  http://localhost:15673  (attendance / attendance)
 # Databases are published on non-default ports so they don't clash with locally installed ones.
@@ -83,8 +84,8 @@ services:
     volumes:
       # Volume on a directory that exists in the image, so it inherits the keycloak user's ownership
       - keycloak_data:/opt/keycloak/data
-      - ./docker/keycloak:/opt/keycloak/data/import:ro
-      - ./docker/keycloak-themes/attendance:/opt/keycloak/themes/attendance:ro
+      - ./infra/keycloak/realm:/opt/keycloak/data/import:ro
+      - ./infra/keycloak/themes/attendance:/opt/keycloak/themes/attendance:ro
     healthcheck:
       # The image ships without curl, so talk HTTP over bash's /dev/tcp
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
@@ -93,9 +94,9 @@ services:
       retries: 30
       start_period: 20s
 
-  app:
-    build: .
-    image: attendance-app:local
+  backend:
+    build: ./backend
+    image: attendance-backend:local
     restart: unless-stopped
     depends_on:
       mysql: { condition: service_healthy }

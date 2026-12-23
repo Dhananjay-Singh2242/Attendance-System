@@ -98,7 +98,7 @@ keycloak.admin.client-secret=<paste secret from Keycloak>
 
 ## 5. Frontend configuration
 
-Already in `attendance-frontend/src/auth/keycloak.js`:
+Already in `frontend/src/auth/keycloak.js`:
 
 ```js
 const keycloak = new Keycloak({
